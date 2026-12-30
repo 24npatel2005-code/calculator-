@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Nensi Kothari" />
+  <meta name="description" content="EMI Studio by Nensi Kothari (Roll No. 51) — plan loans, see what interest really costs, convert your EMI with live currency rates and save repayment plans. A framework-free JavaScript project." />
+  <meta name="theme-color" content="#F3EFE4" />
+  <title>EMI Studio · Know your EMI before you commit</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Skip to calculator</a>
+  <div class="page-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="EMI Studio home">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <span class="brand-name">EMI<em>Studio</em></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#calculator">Calculator</a>
+        <a href="#catalogue">Products</a>
+        <a href="#saved-plans">Saved plans</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="fx-pill" id="fxPill" data-state="loading" title="Live currency rates status">
+          <span class="fx-dot" aria-hidden="true"></span>
+          <span id="fxPillText">Fetching FX…</span>
+        </span>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch theme">
+          <span class="icon" id="themeIcon" data-icon="moon"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="intro container" aria-labelledby="page-title">
+      <h1 id="page-title">EMI Calculator</h1>
+      <p>A simple loan planner created by <strong>Nensi Kothari</strong>, Roll No. 51. Check your monthly EMI, interest cost and repayment schedule.</p>
+    </section>
+
+    <section class="container workspace" id="calculator" aria-labelledby="calculator-title">
+      <div class="panel form-panel">
+        <div class="panel-head">
+          <h2 id="calculator-title">Loan details</h2>
+        </div>
+
+        <form id="emiForm" novalidate autocomplete="off">
+          <div class="field" data-field="product">
+            <div class="label-row">
+              <label for="product">What are you financing?</label>
+              <span class="label-hint">Fills the amount for you</span>
+            </div>
+            <div class="select-wrap">
+              <select id="product" name="product" aria-describedby="productError"></select>
+              <span class="select-chevron icon" data-icon="chevron-down" aria-hidden="true"></span>
+            </div>
+            <p class="field-error" id="productError" aria-live="polite"></p>
+          </div>
+
+          <div class="form-grid">
+            <div class="field" data-field="amount">
+              <label for="amount">Loan amount</label>
+              <div class="input-wrap">
+                <span class="input-affix" aria-hidden="true">₹</span>
+                <input id="amount" name="amount" type="text" inputmode="decimal" placeholder="25000" aria-describedby="amountHint amountError" />
+              </div>
+              <p class="field-hint" id="amountHint">₹500 to ₹1,00,00,000</p>
+              <p class="field-error" id="amountError" aria-live="polite"></p>
+            </div>
+
+            <div class="field" data-field="rate">
+              <label for="rate">Interest rate (p.a.)</label>
+              <div class="input-wrap">
+                <input id="rate" name="rate" type="text" inputmode="decimal" placeholder="10.5" aria-describedby="rateHint rateError" />
+                <span class="input-affix input-affix--end" aria-hidden="true">%</span>
+              </div>
+              <p class="field-hint" id="rateHint">Typical loans: 9% – 18%</p>
+              <p class="field-error" id="rateError" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="field" data-field="months">
+            <div class="label-row">
+              <label for="months">Tenure</label>
+              <span class="label-hint">3 – 360 months</span>
+            </div>
+            <div class="tenure-row">
+              <div class="input-wrap input-wrap--tenure">
+                <input id="months" name="months" type="text" inputmode="numeric" placeholder="24" aria-describedby="monthsError" />
+                <span class="input-affix input-affix--end" aria-hidden="true">months</span>
+              </div>
+              <div class="chip-group" id="tenureChips" role="group" aria-label="Quick tenure presets">
+                <button type="button" class="chip" data-months="12">12m</button>
+                <button type="button" class="chip" data-months="24">24m</button>
+                <button type="button" class="chip" data-months="36">36m</button>
+                <button type="button" class="chip" data-months="60">60m</button>
+              </div>
+            </div>
+            <p class="field-error" id="monthsError" aria-live="polite"></p>
+          </div>
+
+          <div class="field" data-field="borrower">
+            <label for="borrower">Borrower name</label>
+            <input id="borrower" name="borrower" type="text" maxlength="40" placeholder="e.g. Nensi Kothari_51" autocomplete="name" aria-describedby="borrowerError" />
+            <p class="field-error" id="borrowerError" aria-live="polite"></p>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="calculateBtn">
+              <span class="icon" data-icon="sparkles"></span>
+              Calculate EMI
+              <span class="icon icon-arrow" data-icon="arrow-right"></span>
+            </button>
+            <button class="btn btn-ghost" type="button" id="resetBtn">
+              <span class="icon" data-icon="rotate"></span>Reset
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel result-panel" id="resultPanel" aria-labelledby="result-title">
+        <div class="result-top">
+          <h2 id="result-title">Monthly EMI</h2>
+          <span class="plan-pill" id="resultProductPill">Nensi Kothari_51</span>
+        </div>
+
+        <div class="emi-hero">
+          <p class="emi-amount">
+            <span class="rupee" aria-hidden="true">₹</span><span id="emiValue">—</span><span class="per-month">/month</span>
+          </p>
+          <p class="emi-caption" id="emiCaption">Your estimate appears here.</p>
+        </div>
+
+        <div class="result-visual">
+          <div class="donut" id="donut" role="img" aria-label="Principal and interest split">
+            <div class="donut-center">
+              <strong id="donutPrincipalShare">—</strong>
+              <small>principal</small>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="legend-item">
+              <span class="legend-swatch legend-principal" aria-hidden="true"></span>
+              <div><span>Principal</span><strong id="principalValue">—</strong></div>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch legend-interest" aria-hidden="true"></span>
+              <div><span>Interest</span><strong id="interestValue">—</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="total-row">
+          <div class="total-cell">
+            <span>Total interest</span>
+            <strong id="totalInterestValue">—</strong>
+          </div>
+          <div class="total-cell">
+            <span>Total payable</span>
+            <strong id="totalPayableValue">—</strong>
+          </div>
+        </div>
+
+        <div class="fx-convert">
+          <div class="fx-convert-head">
+            <span class="icon" data-icon="globe"></span>
+            <span>Same EMI in other currencies</span>
+            <span class="fx-date" id="fxResultDate"></span>
+          </div>
+          <div class="fx-chips" id="fxConversions">
+            <span class="fx-placeholder">Fetching live rates…</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-light" type="button" id="scheduleToggle" aria-expanded="false" aria-controls="schedule">
+            <span class="icon" data-icon="table"></span>
+            <span id="scheduleToggleText">View schedule</span>
+          </button>
+          <button class="btn btn-outline-light" type="button" id="downloadCsv">
+            <span class="icon" data-icon="download"></span>Export CSV
+          </button>
+        </div>
+
+        <p class="sr-only" id="resultAnnouncement" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="container schedule-wrap" id="schedule" aria-labelledby="schedule-title" hidden>
+      <div class="panel schedule-panel">
+        <div class="schedule-head">
+          <div>
+            <h2 id="schedule-title">Amortisation schedule</h2>
+            <p class="schedule-summary" id="scheduleSummary"></p>
+          </div>
+          <div class="schedule-tools">
+            <div class="segmented" role="group" aria-label="Schedule view">
+              <button type="button" class="segment is-active" id="viewYearly" data-view="yearly" aria-pressed="true">Yearly</button>
+              <button type="button" class="segment" id="viewMonthly" data-view="monthly" aria-pressed="false">Monthly</button>
+            </div>
+            <button type="button" class="icon-btn icon-btn--bordered" id="scheduleClose" aria-label="Close schedule" title="Close schedule">
+              <span class="icon" data-icon="x"></span>
+            </button>
+          </div>
+        </div>
+        <div class="table-scroll" id="scheduleScroll" tabindex="0" role="region" aria-label="Amortisation table">
+          <table class="schedule-table">
+            <thead id="scheduleHead"></thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+        <p class="schedule-note">Yearly view groups every 12 EMIs. The final instalment is adjusted so the balance closes at exactly ₹0.</p>
+      </div>
+    </section>
+
+    <section class="container catalogue" id="catalogue" aria-labelledby="catalogue-title">
+      <div class="section-head">
+        <div>
+          <h2 id="catalogue-title">Quick picks</h2>
+          <p class="section-sub">Click a product to fill the loan amount. <strong>Nensi Kothari_51</strong> comes first as your personalised pick.</p>
+        </div>
+      </div>
+      <div class="catalogue-grid" id="catalogueGrid"></div>
+    </section>
+
+    <div class="container lower-grid">
+      <section class="panel saved-panel" id="saved-plans" aria-labelledby="saved-title">
+        <div class="panel-head">
+          <h2 id="saved-title">Saved plans</h2>
+          <button class="text-btn" id="clearHistoryBtn" type="button" hidden>
+            <span class="icon" data-icon="trash"></span><span id="clearHistoryLabel">Clear all</span>
+          </button>
+        </div>
+
+        <div class="history-stats" id="historyStats" hidden>
+          <div class="stat">
+            <span>Plans saved</span>
+            <strong id="statCount">0</strong>
+          </div>
+          <div class="stat">
+            <span>Total principal</span>
+            <strong id="statPrincipal">₹0</strong>
+          </div>
+          <div class="stat">
+            <span>Lowest EMI</span>
+            <strong id="statLowest">₹0</strong>
+          </div>
+        </div>
+
+        <ul class="plan-list" id="planList" aria-live="polite"></ul>
+
+        <div class="empty-state" id="historyEmpty">
+          <div class="empty-art" aria-hidden="true"><span class="icon" data-icon="wallet"></span></div>
+          <h3>No saved plans yet</h3>
+          <p>Calculate an EMI and your plan will appear here for quick comparisons later.</p>
+          <button class="btn btn-soft" type="button" id="emptyCta">Plan something</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <span>© 2026 EMI Studio · Created by Nensi Kothari · Roll 51 · PA2 CO2</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="emi.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

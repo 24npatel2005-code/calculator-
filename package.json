@@ -1,0 +1,14 @@
+{
+  "name": "emi-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EMI Studio — a framework-free interactive EMI calculator by Nensi Kothari (PA2, CO2, Unit II, Roll No. 51).",
+  "author": "Nensi Kothari",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
